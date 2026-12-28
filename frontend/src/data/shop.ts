@@ -1,0 +1,15 @@
+import { DELIVERY_RANGE } from './deliveryRange';
+
+export const SHOP = {
+  instagram: 'https://www.instagram.com/maninou_shop34000/',
+  whatsapp: '213799225958',
+  mapUrl: 'https://maps.app.goo.gl/hVbmBZZH4fQiF9et6',
+
+  phone: '',
+  hours: { fr: '', en: '', ar: '' },
+
+  delivery: DELIVERY_RANGE,
+} as const;
+
+export const LOW_STOCK = 2;
+export const NEW_DAYS = 30;

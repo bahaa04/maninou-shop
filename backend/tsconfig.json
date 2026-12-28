@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types", "node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true
+  },
+  "include": [
+    "src",
+    "scripts",
+    "../frontend/src/data/types.ts",
+    "../frontend/src/data/wilayas.ts",
+    "../frontend/src/data/yalidine.ts",
+    "../frontend/src/lib/delivery.ts"
+  ]
+}

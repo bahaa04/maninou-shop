@@ -1,0 +1,26 @@
+{
+  "name": "maninou-shop-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node -e \"require('fs').mkdirSync('../frontend/dist',{recursive:true})\"",
+    "dev": "wrangler dev",
+    "deploy": "npm run build --prefix ../frontend && wrangler deploy",
+    "secrets": "node scripts/push-secrets.ts",
+    "typecheck": "tsc --noEmit",
+    "set-password": "node --env-file=.env scripts/set-password.ts",
+    "telegram-chat-id": "node --env-file=.env scripts/telegram-chat-id.ts",
+    "yalidine-data": "node --env-file=.env scripts/yalidine-data.ts"
+  },
+  "dependencies": {
+    "hono": "^5.0.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "typescript": "~7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

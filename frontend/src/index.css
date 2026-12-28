@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Commissioner Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
+
+  --color-ridge: #0d0302;
+  --color-soft: #573f37;
+  --color-mute: #7a625a;
+  --color-line: #dcd3cf;
+  --color-chalk: #f5f2f1;
+  --color-umber: #5d2a1b;
+  --color-brick: #aa3319;
+  --color-brick-deep: #872410;
+  --color-ember: #e3370f;
+  --color-blush: #fbe9e4;
+  --color-steel: #8d9498;
+  --color-steel-dark: #565c60;
+  --color-good: #2c6a3f;
+
+  --spacing-gutter: clamp(1rem, 4vw, 3.5rem);
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ridge);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    font-variation-settings: 'FLAR' 0;
+    text-rendering: optimizeLegibility;
+  }
+  button,
+  [type='button'],
+  [type='submit'],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-brick);
+    color: #fff;
+  }
+  dialog {
+    color: inherit;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@utility display {
+  font-variation-settings: 'FLAR' 100;
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  :lang(ar) & {
+    font-family: 'Aref Ruqaa', 'Noto Sans Arabic Variable', serif;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility steel-bar {
+  background: linear-gradient(#b9bfc2 0%, #f7f8f8 22%, #c9ced0 42%, #878e92 74%, #5a6064 100%);
+}
+
+@utility dusk {
+  background: linear-gradient(#3d1b12 0%, #5d2a1b 16%, #86311b 34%, #b9391a 52%, #dd4119 68%, #e64a20 80%, #cf3a14 100%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.15s;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@keyframes sway {
+  0% {
+    rotate: 0deg;
+  }
+  18% {
+    rotate: calc(var(--push, 1) * 2.3deg);
+  }
+  42% {
+    rotate: calc(var(--push, 1) * -1.5deg);
+  }
+  66% {
+    rotate: calc(var(--push, 1) * 0.7deg);
+  }
+  85% {
+    rotate: calc(var(--push, 1) * -0.25deg);
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hung {
+  transform-origin: 50% 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hung-link:hover .hung {
+    animation: sway 1.3s cubic-bezier(0.35, 0.1, 0.35, 1) both;
+  }
+}
+
+.drawer {
+  transition:
+    translate 0.32s cubic-bezier(0.22, 0.8, 0.3, 1),
+    overlay 0.32s allow-discrete,
+    display 0.32s allow-discrete;
+  translate: 100% 0;
+  &:dir(rtl) {
+    translate: -100% 0;
+  }
+  &[open] {
+    translate: 0 0;
+  }
+  &::backdrop {
+    background: rgb(74 20 8 / 0);
+    transition:
+      background 0.32s,
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+  }
+  &[open]::backdrop {
+    background: rgb(74 20 8 / 0.72);
+  }
+  @starting-style {
+    &[open] {
+      translate: 100% 0;
+      &:dir(rtl) {
+        translate: -100% 0;
+      }
+    }
+    &[open]::backdrop {
+      background: rgb(74 20 8 / 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+  body {
+    font-size: 11pt;
+  }
+}
