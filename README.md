@@ -41,8 +41,8 @@ Behind a single password, the shop owner has:
 - **Yalidine:** one click turns a confirmed order into a Yalidine parcel, with its tracking number and the
   label to print. Orders then move to shipped, delivered or returned on their own, following Yalidine's
   tracking.
-- **Order alerts:** each new order can also arrive on Telegram, with the customer, the items and the
-  amount to collect.
+- **Order alerts:** each new order can also arrive on the owner's WhatsApp, with the customer, the
+  items and the amount to collect.
 - **Ad pixels:** Meta, TikTok, Snapchat and Google tag, switched on from the admin, with server-side
   purchase events for Meta and TikTok.
 - **Password:** changing it signs out every other session.
@@ -55,7 +55,7 @@ Behind a single password, the shop owner has:
 | API | Hono on Cloudflare Workers, with zod validation |
 | Data | Firebase Firestore (products, orders), Cloudflare KV (the catalog copy shoppers read), Cloudflare R2 (photos and videos) |
 | Delivery | Yalidine API: communes, offices and prices, parcels and tracking, kept under its rate limits |
-| Alerts | Telegram bot |
+| Alerts | WhatsApp Cloud API (Meta) |
 
 A single Cloudflare Worker serves both the shop and its API. Shoppers read a copy of the catalog kept
 in KV, so browsing never touches the database. Each order runs in one Firestore transaction that reads

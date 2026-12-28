@@ -4,8 +4,8 @@ import { hasValue } from '../env.ts';
 import { ADMIN_DOC, readToken, currentTokenVersion, signToken, verifyPassword, type AdminSecrets } from '../lib/auth.ts';
 import { PIXELS_DOC, patchCatalog, publicCatalog, readCatalog } from '../lib/catalog.ts';
 import { sendPurchase } from '../lib/events.ts';
-import { sendOrderAlert, telegramReady } from '../lib/telegram.ts';
 import { turnstileOn, turnstileSiteKey, verifyTurnstile } from '../lib/turnstile.ts';
+import { sendOrderAlert, whatsappReady } from '../lib/whatsapp.ts';
 import { clientIp, tooMany } from '../lib/http.ts';
 import { createOrder, DeliveryError, OrderIdTakenError, OutOfStockError, publicOrder } from '../lib/orders.ts';
 import { newOrderSchema } from '../lib/validate.ts';
@@ -39,7 +39,7 @@ publicRoutes.post('/orders', async (c) => {
       const db = c.var.db;
       const env = c.env;
       c.executionCtx.waitUntil(patchCatalog(db, env.CATALOG, { products: touched }));
-      if (telegramReady(env)) {
+      if (whatsappReady(env)) {
         const adminUrl = `${new URL(c.req.url).origin}/admin/commandes`;
         c.executionCtx.waitUntil(sendOrderAlert(env, order, adminUrl).catch((e) => console.error('order alert', e)));
       }

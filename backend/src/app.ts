@@ -6,6 +6,7 @@ import { missingSettings, hasValue, type Env } from './env.ts';
 import { FirestoreError, firestoreFrom, type Firestore } from './lib/firestore.ts';
 import { originAllowed } from './lib/http.ts';
 import { turnstileOn } from './lib/turnstile.ts';
+import { whatsappReady } from './lib/whatsapp.ts';
 import { publicRoutes } from './routes/public.ts';
 import { adminRoutes } from './routes/admin.ts';
 
@@ -61,7 +62,7 @@ export function createApp() {
         metaConversionsApi: hasValue(c.env.META_CAPI_TOKEN),
         tiktokEventsApi: hasValue(c.env.TIKTOK_EVENTS_TOKEN),
         yalidine: hasValue(c.env.YALIDINE_API_ID) && hasValue(c.env.YALIDINE_API_TOKEN),
-        telegramAlerts: hasValue(c.env.TELEGRAM_BOT_TOKEN) && hasValue(c.env.TELEGRAM_CHAT_ID),
+        whatsappAlerts: whatsappReady(c.env),
         turnstile: turnstileOn(c.env),
       },
     });

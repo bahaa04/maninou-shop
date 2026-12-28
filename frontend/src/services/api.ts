@@ -72,7 +72,7 @@ export interface Health {
   ok: boolean;
   missing: string[];
   firestore: string;
-  optional: { metaConversionsApi: boolean; tiktokEventsApi: boolean; yalidine: boolean; telegramAlerts: boolean };
+  optional: { metaConversionsApi: boolean; tiktokEventsApi: boolean; yalidine: boolean; whatsappAlerts: boolean };
 }
 
 export const api = {

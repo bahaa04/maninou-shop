@@ -13,8 +13,9 @@ export interface Env {
   YALIDINE_API_TOKEN?: string;
   TURNSTILE_SITEKEY?: string;
   TURNSTILE_SECRET?: string;
-  TELEGRAM_BOT_TOKEN?: string;
-  TELEGRAM_CHAT_ID?: string;
+  WHATSAPP_TOKEN?: string;
+  WHATSAPP_PHONE_ID?: string;
+  WHATSAPP_TO?: string;
 }
 
 const REQUIRED = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY', 'AUTH_SECRET', 'ALLOWED_ORIGINS'] as const;
