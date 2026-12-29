@@ -23,13 +23,13 @@ import { cn, formatDA, normalize, pick, uid } from '../../lib/format';
 import { compressImage, embedOf, mediaUrl } from '../../lib/media';
 import { productStock } from '../../lib/catalog';
 import { useLang } from '../../i18n';
-import type { Care, Category, Lang, Localized, Product, ProductColor } from '../../data/types';
+import type { Care, Category, Localized, Product, ProductColor } from '../../data/types';
 
-const LANGS: Lang[] = ['fr', 'en', 'ar'];
 const CARE: Care[] = ['wash30', 'handwash', 'nowash', 'dryclean', 'notumble', 'iron', 'noiron'];
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 const MAX_VIDEO_MB = 95;
 const emptyText = (): Localized => ({ fr: '', en: '', ar: '' });
+const frenchOnly = (text: Localized): Localized => ({ fr: text.fr, en: '', ar: '' });
 const safeId = (prefix: string) => uid(prefix).replace(/[^A-Za-z0-9_-]/g, '');
 const baseOf = (p: Product) => p.updatedAt ?? p.createdAt;
 
@@ -53,7 +53,7 @@ export function AdminProducts() {
     const q = normalize(query);
     return products
       .filter((p) => !category || p.categoryId === category)
-      .filter((p) => !q || LANGS.some((l) => normalize(p.name[l]).includes(q)));
+      .filter((p) => !q || normalize(p.name.fr).includes(q));
   }, [products, query, category]);
 
   const saved = (p: Product) => {
@@ -296,7 +296,7 @@ function ProductForm({
   const sizes = categories.find((c) => c.id === p.categoryId)?.sizes ?? [];
 
   const set = <K extends keyof Product>(key: K, value: Product[K]) => setP((x) => ({ ...x, [key]: value }));
-  const setText = (key: 'name' | 'description' | 'material', l: Lang, value: string) => setP((x) => ({ ...x, [key]: { ...x[key], [l]: value } }));
+  const setText = (key: 'name' | 'description' | 'material', value: string) => setP((x) => ({ ...x, [key]: { ...x[key], fr: value } }));
   const setColor = (id: string, patch: Partial<ProductColor>) => setP((x) => ({ ...x, colors: x.colors.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
 
   const discard = (keys: string[]) => {
@@ -385,7 +385,17 @@ function ProductForm({
     setSaving(true);
     setMessage('');
     try {
-      const product = await api.admin.saveProduct({ ...p, oldPrice: p.oldPrice && p.oldPrice > p.price ? p.oldPrice : undefined }, base);
+      const product = await api.admin.saveProduct(
+        {
+          ...p,
+          name: frenchOnly(p.name),
+          description: frenchOnly(p.description),
+          material: frenchOnly(p.material),
+          colors: p.colors.map((c) => ({ ...c, name: frenchOnly(c.name) })),
+          oldPrice: p.oldPrice && p.oldPrice > p.price ? p.oldPrice : undefined,
+        },
+        base,
+      );
       fresh.current.clear();
       onSaved(product);
     } catch (err) {
@@ -417,16 +427,12 @@ function ProductForm({
         <h2 className="text-2xl font-semibold">{isNew ? t('admin.addProduct') : t('admin.editProduct')}</h2>
       </div>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {LANGS.map((l) => (
-          <div key={l}>
-            <label htmlFor={`name-${l}`} className="mb-1 block text-sm font-semibold">
-              {t('admin.productName')} ({l.toUpperCase()}) {l === 'fr' && '*'}
-            </label>
-            <input id={`name-${l}`} dir={l === 'ar' ? 'rtl' : 'ltr'} value={p.name[l]} onChange={(e) => setText('name', l, e.target.value)} className={field} />
-          </div>
-        ))}
-      </section>
+      <div>
+        <label htmlFor="name" className="mb-1 block text-sm font-semibold">
+          {t('admin.productName')} *
+        </label>
+        <input id="name" dir="auto" value={p.name.fr} onChange={(e) => setText('name', e.target.value)} className={field} />
+      </div>
 
       <section className="grid gap-4 md:grid-cols-3">
         <div>
@@ -465,23 +471,19 @@ function ProductForm({
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {LANGS.map((l) => (
-          <div key={l}>
-            <label htmlFor={`desc-${l}`} className="mb-1 block text-sm font-semibold">
-              {t('admin.description')} ({l.toUpperCase()})
-            </label>
-            <textarea id={`desc-${l}`} rows={4} dir={l === 'ar' ? 'rtl' : 'ltr'} value={p.description[l]} onChange={(e) => setText('description', l, e.target.value)} className={field} />
-          </div>
-        ))}
-        {LANGS.map((l) => (
-          <div key={`m-${l}`}>
-            <label htmlFor={`material-${l}`} className="mb-1 block text-sm font-semibold">
-              {t('product.fabric')} ({l.toUpperCase()})
-            </label>
-            <input id={`material-${l}`} dir={l === 'ar' ? 'rtl' : 'ltr'} value={p.material[l]} onChange={(e) => setText('material', l, e.target.value)} className={field} />
-          </div>
-        ))}
+      <section className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label htmlFor="desc" className="mb-1 block text-sm font-semibold">
+            {t('admin.description')}
+          </label>
+          <textarea id="desc" rows={4} dir="auto" value={p.description.fr} onChange={(e) => setText('description', e.target.value)} className={field} />
+        </div>
+        <div>
+          <label htmlFor="material" className="mb-1 block text-sm font-semibold">
+            {t('product.fabric')}
+          </label>
+          <input id="material" dir="auto" value={p.material.fr} onChange={(e) => setText('material', e.target.value)} className={field} />
+        </div>
       </section>
 
       <fieldset>
@@ -519,17 +521,14 @@ function ProductForm({
             <div key={c.id} className="rounded-lg border-2 border-line bg-chalk/60 p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <input type="color" value={c.hex} onChange={(e) => setColor(c.id, { hex: e.target.value })} aria-label={t('admin.colorShade')} className="h-10 w-14 cursor-pointer rounded-md border-2 border-line p-0.5" />
-                {LANGS.map((l) => (
-                  <input
-                    key={l}
-                    dir={l === 'ar' ? 'rtl' : 'ltr'}
-                    value={c.name[l]}
-                    onChange={(e) => setColor(c.id, { name: { ...c.name, [l]: e.target.value } })}
-                    placeholder={`${t('admin.colorName')} (${l.toUpperCase()})`}
-                    aria-label={`${t('admin.colorName')} (${l.toUpperCase()})`}
-                    className="min-w-[8rem] flex-1 rounded-md border-2 border-line bg-white px-3 py-1.5 text-sm focus:border-brick focus:outline-none"
-                  />
-                ))}
+                <input
+                  dir="auto"
+                  value={c.name.fr}
+                  onChange={(e) => setColor(c.id, { name: { ...c.name, fr: e.target.value } })}
+                  placeholder={t('admin.colorName')}
+                  aria-label={t('admin.colorName')}
+                  className="min-w-[8rem] flex-1 rounded-md border-2 border-line bg-white px-3 py-1.5 text-sm focus:border-brick focus:outline-none"
+                />
                 <button type="button" onClick={() => removeColor(c)} aria-label={t('admin.removeColor')} className="rounded-md p-2 text-red-600 hover:bg-red-50">
                   <IconX className="size-5" />
                 </button>

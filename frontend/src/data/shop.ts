@@ -4,7 +4,7 @@ export const SHOP = {
   site: 'https://maninoushop.com',
   instagram: 'https://www.instagram.com/maninou_shop34000/',
   whatsapp: '213799225958',
-  mapUrl: 'https://maps.app.goo.gl/hVbmBZZH4fQiF9et6',
+  mapUrl: 'https://maps.app.goo.gl/n695QfgBQacH9xPU6',
 
   phone: '',
   hours: { fr: '', en: '', ar: '' },

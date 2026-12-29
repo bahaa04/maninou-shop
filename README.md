@@ -23,16 +23,16 @@ Yalidine, and the customer pays on delivery.
 - **Cart and checkout.** Name, phone number, wilaya (all 69), then home delivery to a commune or pickup at
   a chosen Yalidine office. The exact Yalidine price for that commune or office is added to the total, so
   the customer sees the amount they will pay at the door before confirming.
-- **Three languages.** French by default, English, and Arabic laid out right to left, with a handwritten
-  font for headlines.
+- **Three languages.** The shop's pages come in French by default, English, and Arabic laid out right to
+  left, with a handwritten font for headlines. Product names and descriptions are written once, in French.
 
 ## The admin
 
 Behind a single password, the shop owner has:
 
 - **Overview:** the orders to call, sales totals, sizes running low and the latest orders.
-- **Products:** names in three languages, prices and sale prices, colours, photos and videos, stock for
-  each size and colour, and a choice of which pieces hang on the home page rail.
+- **Products:** name, description and fabric in French, prices and sale prices, colours, photos and videos,
+  stock for each size and colour, and a choice of which pieces hang on the home page rail.
 - **Categories:** each with its own list of sizes (letters, waist sizes, suit sizes), in the order they
   appear in the shop.
 - **Orders:** search, status (new, no answer, confirmed, shipped, delivered, returned, cancelled),

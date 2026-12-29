@@ -172,7 +172,7 @@ function CategoryForm({ category, isNew, onClose, onSaved }: { category: Categor
     setSaving(true);
     setError('');
     try {
-      onSaved(await api.admin.saveCategory({ ...category, name, sizes: parsed }));
+      onSaved(await api.admin.saveCategory({ ...category, name: { fr: name.fr, en: '', ar: '' }, sizes: parsed }));
     } catch (err) {
       if (err instanceof ApiError && err.code === 'size-in-use') {
         setError(t('admin.sizeInUse', { sizes: (err.data.sizes as string[]).join(', ') }));
@@ -188,22 +188,20 @@ function CategoryForm({ category, isNew, onClose, onSaved }: { category: Categor
         <h2 id="category-form-title" className="text-2xl font-semibold">
           {isNew ? t('admin.addCategory') : t('admin.editCategory')}
         </h2>
-        {(['fr', 'en', 'ar'] as const).map((l) => (
-          <div key={l}>
-            <label htmlFor={`cat-name-${l}`} className="mb-2 block text-sm font-semibold">
-              {t('admin.categoryName')} ({l.toUpperCase()}) {l === 'fr' && '*'}
-            </label>
-            <input
-              id={`cat-name-${l}`}
-              dir={l === 'ar' ? 'rtl' : 'ltr'}
-              value={name[l]}
-              onChange={(e) => setName({ ...name, [l]: e.target.value })}
-              required={l === 'fr'}
-              autoFocus={l === 'fr'}
-              className="w-full rounded-md border-2 border-line px-3 py-2 focus:border-brick focus:outline-none"
-            />
-          </div>
-        ))}
+        <div>
+          <label htmlFor="cat-name" className="mb-2 block text-sm font-semibold">
+            {t('admin.categoryName')} *
+          </label>
+          <input
+            id="cat-name"
+            dir="auto"
+            value={name.fr}
+            onChange={(e) => setName({ ...name, fr: e.target.value })}
+            required
+            autoFocus
+            className="w-full rounded-md border-2 border-line px-3 py-2 focus:border-brick focus:outline-none"
+          />
+        </div>
         <div>
           <label htmlFor="cat-sizes" className="mb-2 block text-sm font-semibold">
             {t('admin.sizes')} *
