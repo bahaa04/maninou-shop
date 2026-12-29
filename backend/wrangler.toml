@@ -4,6 +4,10 @@ compatibility_date = "2026-12-01"
 
 workers_dev = true
 preview_urls = false
+routes = [
+  { pattern = "maninoushop.com", custom_domain = true },
+  { pattern = "www.maninoushop.com", custom_domain = true },
+]
 
 [assets]
 directory = "../frontend/dist"
@@ -25,6 +29,9 @@ bucket_name = "maninou-media"
 
 [triggers]
 crons = ["15 * * * *"]
+
+[dev]
+host = "localhost"
 
 [observability]
 enabled = true
