@@ -7,7 +7,7 @@ Customers browse the collection, pick a colour and a size, and order in a few ta
 accounts and no online payment: the shop calls each customer to confirm the order, ships it with
 Yalidine, and the customer pays on delivery.
 
-**Live:** https://maninou-shop.fellahbaha2005.workers.dev
+**Live:** https://maninoushop.com
 
 ## The shop
 

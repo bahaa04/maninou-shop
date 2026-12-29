@@ -1,7 +1,7 @@
 import { ALERT_TEMPLATE, GRAPH, sendOrderAlert, whatsappReady } from '../src/lib/whatsapp.ts';
 import type { Localized, Order } from '../src/types.ts';
 
-const SITE = 'https://maninou-shop.fellahbaha2005.workers.dev';
+const SITE = 'https://maninoushop.com';
 const token = process.env.WHATSAPP_TOKEN?.trim();
 const waba = process.env.WHATSAPP_WABA_ID?.trim();
 if (!token || !waba) {

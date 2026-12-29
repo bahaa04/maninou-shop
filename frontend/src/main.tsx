@@ -7,8 +7,10 @@ import '@fontsource-variable/commissioner/flar.css';
 import '@fontsource/aref-ruqaa/700.css';
 import '@fontsource-variable/noto-sans-arabic/standard.css';
 import { useTranslation } from 'react-i18next';
+import { SHOP } from './data/shop';
 import { useCatalog } from './stores/catalog';
 import { rememberClickIds } from './lib/pixels';
+import { redirectTarget } from './lib/site';
 import { StoreLayout } from './app/StoreLayout';
 import { Home } from './app/Home';
 import { Shop } from './app/Shop';
@@ -88,8 +90,13 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const target = redirectTarget(location, SHOP.site);
+if (target) {
+  location.replace(target);
+} else {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

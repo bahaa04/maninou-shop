@@ -26,7 +26,7 @@ const EXAMPLE = {
   articles: 'Chemise en lin (Blanc, M) × 1 ; Jean droit (Bleu brut, 32) × 1',
   total: '9 650 DA (articles 9 000 DA + livraison 650 DA)',
   note: 'Appeler après 17 h',
-  lien: 'https://maninou-shop.fellahbaha2005.workers.dev/admin/commandes',
+  lien: 'https://maninoushop.com/admin/commandes',
 };
 
 export const ALERT_TEMPLATE = {
