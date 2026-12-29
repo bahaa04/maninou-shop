@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useTitle } from '../lib/hooks';
+import { usePageMeta } from '../lib/hooks';
 import { useCart, useCartItems } from '../stores/cart';
 import { OrderSlip } from '../components/order/OrderSlip';
 
@@ -10,7 +10,7 @@ export function Checkout() {
   const { items, sellable } = useCartItems();
   const clearCart = useCart((s) => s.clear);
   const [placed, setPlaced] = useState(false);
-  useTitle(t('order.checkoutTitle'));
+  usePageMeta(t('order.checkoutTitle'), { hidden: true });
 
   if (!items.length && !placed) return <Navigate to="/boutique" replace />;
 

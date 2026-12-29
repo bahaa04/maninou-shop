@@ -3,12 +3,15 @@ import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { ZodError } from 'zod';
 import { missingSettings, hasValue, type Env } from './env.ts';
+import { publicCatalog, readCatalog } from './lib/catalog.ts';
 import { FirestoreError, firestoreFrom, type Firestore } from './lib/firestore.ts';
 import { originAllowed } from './lib/http.ts';
+import { sitemapXml } from './lib/sitemap.ts';
 import { turnstileOn } from './lib/turnstile.ts';
 import { whatsappReady } from './lib/whatsapp.ts';
 import { publicRoutes } from './routes/public.ts';
 import { adminRoutes } from './routes/admin.ts';
+import type { Product } from './types.ts';
 
 export type AppEnv = { Bindings: Env; Variables: { db: Firestore } };
 
@@ -66,6 +69,19 @@ export function createApp() {
         turnstile: turnstileOn(c.env),
       },
     });
+  });
+
+  app.get('/sitemap.xml', async (c) => {
+    const site = hasValue(c.env.SITE_URL) ? c.env.SITE_URL : new URL(c.req.url).origin;
+    let products: Product[] = [];
+    if (!missingSettings(c.env).length) {
+      try {
+        products = publicCatalog(await readCatalog(firestoreFrom(c.env), c.env.CATALOG)).products;
+      } catch (e) {
+        console.error('sitemap', e);
+      }
+    }
+    return c.body(sitemapXml(site, products), 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   });
 
   app.use('/api/*', async (c, next) => {

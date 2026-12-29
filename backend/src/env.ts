@@ -1,6 +1,7 @@
 export interface Env {
   ALLOWED_ORIGINS: string;
   MEDIA_URL: string;
+  SITE_URL?: string;
   CATALOG: KVNamespace;
   MEDIA: R2Bucket;
   FIREBASE_PROJECT_ID: string;

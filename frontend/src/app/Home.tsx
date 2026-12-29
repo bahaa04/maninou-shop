@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { SHOP } from '../data/shop';
-import { useTitle } from '../lib/hooks';
+import { usePageMeta } from '../lib/hooks';
 import { useCatalog } from '../stores/catalog';
 import { HeroRail } from '../components/rail/HeroRail';
 import { ProductGrid } from '../components/product/ProductGrid';
@@ -10,7 +10,7 @@ import { isNew, isOnSale } from '../lib/catalog';
 export function Home() {
   const { t } = useTranslation();
   const products = useCatalog((s) => s.products);
-  useTitle('');
+  usePageMeta('');
 
   const fresh = products.filter((p) => p.visible && isNew(p)).slice(0, 6);
   const promos = products.filter((p) => p.visible && isOnSale(p)).slice(0, 6);

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AdminMark } from '../../components/brand/Logo';
 import { useAdminSession } from '../../stores/auth';
 import { api, ApiError } from '../../services/api';
-import { useTitle } from '../../lib/hooks';
+import { usePageMeta } from '../../lib/hooks';
 import { Button } from '../../components/ui/Button';
 
 export function AdminLogin() {
@@ -14,7 +14,7 @@ export function AdminLogin() {
   const [error, setError] = useState('');
   const [isChecking, setIsChecking] = useState(false);
 
-  useTitle(t('admin.login'));
+  usePageMeta(t('admin.login'), { hidden: true });
 
   if (token) {
     return <Navigate to="/admin/apercu" replace />;

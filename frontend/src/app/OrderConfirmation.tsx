@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { IconCheck, IconMapPin, IconPhone, IconPrinter } from '@tabler/icons-react';
 import { useLang } from '../i18n';
-import { useTitle } from '../lib/hooks';
+import { usePageMeta } from '../lib/hooks';
 import { formatDA, formatDate, formatPhone, pick } from '../lib/format';
 import { mediaUrl } from '../lib/media';
 import { wilayaName } from '../data/wilayas';
@@ -25,7 +25,7 @@ export function OrderConfirmation() {
   const { number } = useParams<{ number: string }>();
   const order = savedOrder(number);
 
-  useTitle(order ? `${t('confirm.number')} ${order.number}` : t('confirm.missingTitle'));
+  usePageMeta(order ? `${t('confirm.number')} ${order.number}` : t('confirm.missingTitle'), { hidden: true });
 
   if (!order) {
     return (

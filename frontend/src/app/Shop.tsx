@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { useLang } from '../i18n';
-import { useTitle } from '../lib/hooks';
+import { usePageMeta } from '../lib/hooks';
 import { useCatalog } from '../stores/catalog';
 import { ProductGrid } from '../components/product/ProductGrid';
 import { Button } from '../components/ui/Button';
@@ -21,6 +21,7 @@ export function Shop() {
 
   const q = searchParams.get('q') || '';
   const catSlug = searchParams.get('cat');
+  const activeCategory = categories.find((c) => c.slug === catSlug);
   const colorFamily = searchParams.get('couleur') as ColorFamily | null;
   const maxPrice = searchParams.get('prix') ? parseInt(searchParams.get('prix')!, 10) : null;
   const promoOnly = searchParams.get('promo') === '1';
@@ -46,7 +47,7 @@ export function Shop() {
       list = list.filter((p) => normalize(pick(p.name, lang)).includes(term) || normalize(pick(p.description, lang)).includes(term));
     }
 
-    if (catSlug) list = list.filter((p) => p.categoryId === categories.find((c) => c.slug === catSlug)?.id);
+    if (activeCategory) list = list.filter((p) => p.categoryId === activeCategory.id);
     if (colorFamily) list = list.filter((p) => p.colors.some((c) => familyOf(c.hex) === colorFamily));
     if (maxPrice) list = list.filter((p) => p.price <= maxPrice);
     if (promoOnly) list = list.filter(isOnSale);
@@ -58,7 +59,7 @@ export function Shop() {
     else list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     return list;
-  }, [products, categories, q, catSlug, colorFamily, maxPrice, promoOnly, stockOnly, newOnly, sort, lang]);
+  }, [products, q, activeCategory, colorFamily, maxPrice, promoOnly, stockOnly, newOnly, sort, lang]);
 
   const removeFilter = (key: string, value?: string) => {
     setSearchParams((p) => {
@@ -75,9 +76,9 @@ export function Shop() {
 
   const clearAll = () => setSearchParams({});
 
-  const activeCount = [q, catSlug, colorFamily, maxPrice, promoOnly, stockOnly, newOnly].filter(Boolean).length;
+  const activeCount = [q, activeCategory, colorFamily, maxPrice, promoOnly, stockOnly, newOnly].filter(Boolean).length;
 
-  useTitle(t('shop.title'));
+  usePageMeta(t('shop.title'));
 
   const colorMap: Record<ColorFamily, string> = {
     black: '#17151a',
@@ -125,7 +126,7 @@ export function Shop() {
             <button
               type="button"
               onClick={() => removeFilter('cat')}
-              className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-colors', !catSlug ? 'bg-ridge text-white' : 'bg-chalk hover:bg-line')}
+              className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-colors', !activeCategory ? 'bg-ridge text-white' : 'bg-chalk hover:bg-line')}
             >
               {t('shop.everything')}
             </button>
@@ -224,9 +225,9 @@ export function Shop() {
                     <IconX className="size-3" />
                   </button>
                 )}
-                {catSlug && (
+                {activeCategory && (
                   <button onClick={() => removeFilter('cat')} className="flex items-center gap-1 rounded-full bg-chalk px-3 py-1 text-sm hover:bg-line">
-                    <span>{pick(categories.find((c) => c.slug === catSlug)!.name, lang)}</span>
+                    <span>{pick(activeCategory.name, lang)}</span>
                     <IconX className="size-3" />
                   </button>
                 )}

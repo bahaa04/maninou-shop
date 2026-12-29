@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 import { IconBolt, IconShoppingCart, IconTruck } from '@tabler/icons-react';
 import { deliveryRange, useLang } from '../i18n';
-import { useTitle } from '../lib/hooks';
+import { usePageMeta } from '../lib/hooks';
 import { useCatalog } from '../stores/catalog';
 import { useCart, useCartDrawer } from '../stores/cart';
 import { cover, discount, isOnSale, productStock, sizesOf } from '../lib/catalog';
@@ -22,7 +22,7 @@ export function Product() {
   const { slug } = useParams<{ slug: string }>();
   const product = useCatalog((s) => s.products.find((p) => p.slug === slug && p.visible));
   const status = useCatalog((s) => s.status);
-  useTitle(product ? '' : t('product.missingTitle'));
+  usePageMeta(product || status === 'loading' || status === 'idle' ? null : t('product.missingTitle'), { hidden: true });
 
   if (product) return <ProductView key={product.id} product={product} />;
   if (status === 'loading' || status === 'idle') {
@@ -90,7 +90,7 @@ function ProductView({ product }: { product: ProductType }) {
   const material = pick(product.material, lang);
   const category = categories.find((c) => c.id === product.categoryId);
 
-  useTitle(name);
+  usePageMeta(name, { description });
 
   useEffect(() => {
     track('ViewContent', [{ id: product.id, price: product.price, qty: 1 }]);

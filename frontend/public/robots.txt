@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /commande
+
+Sitemap: https://maninoushop.com/sitemap.xml
