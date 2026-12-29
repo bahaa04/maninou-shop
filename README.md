@@ -56,14 +56,17 @@ Behind a single password, the shop owner has:
 | Data | Firebase Firestore (products, orders), Cloudflare KV (the catalog copy shoppers read), Cloudflare R2 (photos and videos) |
 | Delivery | Yalidine API: communes, offices and prices, parcels and tracking, kept under its rate limits |
 | Alerts | WhatsApp Cloud API (Meta) |
+| Domain | maninoushop.com, registered with Cloudflare |
 
-A single Cloudflare Worker serves both the shop and its API. Shoppers read a copy of the catalog kept
+A single Cloudflare Worker serves both the shop and its API at maninoushop.com. Photos and videos come
+from R2 through Cloudflare's cache at media.maninoushop.com. Shoppers read a copy of the catalog kept
 in KV, so browsing never touches the database. Each order runs in one Firestore transaction that reads
 prices and stock again on the server and holds the stock. Once an hour, the Worker checks Yalidine for
-parcel updates. All hosting runs on free plans.
+parcel updates. All hosting runs on free plans; the domain is the only running cost.
 
 ### Security
 
+- HTTPS only: the shop's other addresses send visitors to https://maninoushop.com.
 - Cloudflare Turnstile on the order form.
 - Rate limits on orders and on sign-in.
 - A strict Content Security Policy.
