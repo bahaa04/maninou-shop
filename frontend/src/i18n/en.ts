@@ -174,7 +174,6 @@ const en: Dict = {
     notServed: 'not served',
     office: 'Yalidine office',
     officePick: 'Choose the office',
-    officeCommuneFirst: 'Choose the commune first',
     officeHint: 'You collect your parcel at this office, with an ID.',
     feeHome: 'Home delivery',
     feeDesk: 'Office delivery',

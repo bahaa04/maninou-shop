@@ -389,36 +389,51 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
               </div>
             )}
 
-            {!nowhere && form.mode === 'desk' && (
+            {!nowhere && form.mode === 'desk' && data && desks.length > 0 && (
               <div>
-                <label htmlFor={`${listId}-office`} className="mb-1 block text-sm font-medium">
-                  {t('order.office')} <span className="text-brick">*</span>
-                </label>
-                <div className="relative">
-                  <IconBuilding className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-mute" aria-hidden="true" />
-                  <select
-                    id={`${listId}-office`}
-                    value={form.officeId || ''}
-                    disabled={!form.communeId || !data}
-                    onChange={(e) => set('officeId', Number(e.target.value))}
-                    className={cn(inputClass(errors.includes('office')), 'appearance-none pe-4 ps-10 disabled:cursor-not-allowed disabled:opacity-60')}
-                    {...described('office')}
-                  >
-                    <option value="">{form.communeId ? t('order.officePick') : t('order.officeCommuneFirst')}</option>
-                    {data &&
-                      desks.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {data.officeName(o)}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                {quote?.office && (
-                  <p dir="auto" className="mt-1 text-start text-sm text-soft">
-                    {quote.office.address}
-                  </p>
+                {desks.length > 1 ? (
+                  <>
+                    <label htmlFor={`${listId}-office`} className="mb-1 block text-sm font-medium">
+                      {t('order.office')} <span className="text-brick">*</span>
+                    </label>
+                    <div className="relative">
+                      <IconBuilding className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-mute" aria-hidden="true" />
+                      <select
+                        id={`${listId}-office`}
+                        value={form.officeId || ''}
+                        onChange={(e) => set('officeId', Number(e.target.value))}
+                        className={cn(inputClass(errors.includes('office')), 'appearance-none pe-4 ps-10')}
+                        {...described('office')}
+                      >
+                        <option value="">{t('order.officePick')}</option>
+                        {desks.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {data.officeName(o)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {quote?.office && (
+                      <p dir="auto" className="mt-1 text-start text-sm text-soft rtl:text-right">
+                        {quote.office.address}
+                      </p>
+                    )}
+                    {fieldError('office')}
+                  </>
+                ) : (
+                  quote?.office && (
+                    <div className="flex items-start gap-3 rounded-md bg-chalk px-4 py-3 text-sm">
+                      <IconBuilding className="mt-0.5 size-5 shrink-0 text-mute" aria-hidden="true" />
+                      <div>
+                        <p className="text-mute">{t('order.office')}</p>
+                        <p className="font-medium">{data.officeName(quote.office)}</p>
+                        <p dir="auto" className="text-start text-soft rtl:text-right">
+                          {quote.office.address}
+                        </p>
+                      </div>
+                    </div>
+                  )
                 )}
-                {fieldError('office')}
                 <p className="mt-2 text-sm text-soft">{t('order.officeHint')}</p>
               </div>
             )}
