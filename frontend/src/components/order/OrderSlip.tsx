@@ -249,7 +249,7 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
                       placeholder="05 50 12 34 56"
                       value={form[f]}
                       onChange={(e) => set(f, e.target.value)}
-                      className={cn(inputClass(errors.includes(f)), 'pe-4 ps-10 rtl:text-end')}
+                      className={cn(inputClass(errors.includes(f)), 'pr-4 pl-10 rtl:pr-10 rtl:pl-4 rtl:text-end')}
                       {...described(f)}
                     />
                   </div>
