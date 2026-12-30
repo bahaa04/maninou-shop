@@ -5,20 +5,13 @@ import { useEffect } from 'react';
 import { useAdminSession } from '../../stores/auth';
 import { api } from '../../services/api';
 import { cn } from '../../lib/format';
+import { usePageMeta } from '../../lib/hooks';
 import { AdminMark } from '../../components/brand/Logo';
 
 export function AdminLayout() {
   const { t } = useTranslation();
   const token = useAdminSession((s) => s.token);
   const location = useLocation();
-
-  useEffect(() => {
-    if (token) api.auth.check().catch(() => {});
-  }, [token]);
-
-  if (!token) {
-    return <Navigate to="/admin" replace />;
-  }
 
   const tabs = [
     { path: '/admin/apercu', label: t('admin.overview'), icon: IconChartBar },
@@ -29,6 +22,16 @@ export function AdminLayout() {
     { path: '/admin/commandes', label: t('admin.orders'), icon: IconClipboardList },
     { path: '/admin/mot-de-passe', label: t('admin.passwordTab'), icon: IconKey },
   ];
+
+  usePageMeta(tabs.find((tab) => tab.path === location.pathname)?.label ?? null, { hidden: true });
+
+  useEffect(() => {
+    if (token) api.auth.check().catch(() => {});
+  }, [token]);
+
+  if (!token) {
+    return <Navigate to="/admin" replace />;
+  }
 
   const handleLogout = () => api.auth.logout();
 
