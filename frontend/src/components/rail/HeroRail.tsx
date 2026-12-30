@@ -65,7 +65,7 @@ export function HeroRail() {
                 to={`/produit/${it.product.slug}`}
                 draggable={false}
                 data-swing
-                className="hung group block focus-visible:outline-white"
+                className="hung group relative block focus-visible:outline-white"
                 style={{ height: `calc(var(--print) * ${it.drop} + 50px)` }}
               >
                 <Hanger className="h-[60px] w-[160px]" />

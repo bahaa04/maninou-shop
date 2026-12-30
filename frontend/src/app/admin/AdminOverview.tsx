@@ -106,8 +106,8 @@ export function AdminOverview() {
             {data.toCall.length === 0 ? (
               <p className="py-8 text-center text-sm text-mute">{t('admin.noOrdersToCall')}</p>
             ) : (
-              <ul className="space-y-3">
-                {data.toCall.slice(0, 12).map((order) => (
+              <ul className="max-h-[30rem] space-y-3 overflow-y-auto overscroll-contain pe-1">
+                {data.toCall.map((order) => (
                   <li key={order.id} className="rounded-md border border-line p-3">
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <div>
@@ -158,7 +158,7 @@ export function AdminOverview() {
             {low.length === 0 ? (
               <p className="py-8 text-center text-sm text-mute">{t('admin.noLowStock')}</p>
             ) : (
-              <ul className="max-h-[28rem] space-y-2 overflow-y-auto overscroll-contain pe-1">
+              <ul className="max-h-[30rem] space-y-2 overflow-y-auto overscroll-contain pe-1">
                 {low.map((r) => (
                   <li key={`${r.product.id}|${r.color.id}|${r.size}`} className="flex items-center justify-between gap-2 rounded-md border border-line p-2">
                     <div>
