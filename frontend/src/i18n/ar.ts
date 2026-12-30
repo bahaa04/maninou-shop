@@ -182,6 +182,7 @@ const ar: Dict = {
     notServed: 'غير مخدومة',
     office: 'مكتب ياليدين',
     officePick: 'اختر المكتب',
+    officeCommuneFirst: 'اختر البلدية أولاً',
     officeHint: 'تستلم طردك من هذا المكتب، مع بطاقة الهوية.',
     feeHome: 'التوصيل إلى المنزل',
     feeDesk: 'التوصيل إلى المكتب',

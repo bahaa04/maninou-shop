@@ -172,6 +172,7 @@ const fr = {
     notServed: 'non desservie',
     office: 'Bureau Yalidine',
     officePick: 'Choisissez le bureau',
+    officeCommuneFirst: "Choisissez d'abord la commune",
     officeHint: "Vous récupérez votre colis dans ce bureau, avec une pièce d'identité.",
     feeHome: 'Livraison à domicile',
     feeDesk: 'Livraison au bureau',

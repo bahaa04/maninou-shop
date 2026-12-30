@@ -92,6 +92,8 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
   const data = useDeliveryData();
   const communes = useMemo(() => (data && form.wilaya ? data.communesOf(form.wilaya) : []), [data, form.wilaya]);
   const offices = useMemo(() => (data && form.wilaya ? data.officesOf(form.wilaya) : []), [data, form.wilaya]);
+  const deskCommunes = useMemo(() => communes.filter((c) => offices.some((o) => o.commune === c.id)), [communes, offices]);
+  const desks = useMemo(() => offices.filter((o) => o.commune === form.communeId), [offices, form.communeId]);
   const served = communes.filter((c) => c.served);
   const canHome = served.length > 0;
   const canDesk = offices.length > 0;
@@ -106,6 +108,17 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
   const subtotal = items.reduce((a, i) => a + i.product.price * i.qty, 0);
   const total = subtotal + (quote?.fee ?? 0);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const soleDesk = (communeId: number) => {
+    const here = offices.filter((o) => o.commune === communeId);
+    return here.length === 1 ? here[0].id : 0;
+  };
+  const pickCommune = (communeId: number) => setForm((f) => ({ ...f, communeId, officeId: f.mode === 'desk' ? soleDesk(communeId) : 0 }));
+  const pickMode = (mode: DeliveryMode) =>
+    setForm((f) => {
+      const keep = mode === 'desk' ? offices.some((o) => o.commune === f.communeId) : served.some((c) => c.id === f.communeId);
+      const communeId = keep ? f.communeId : 0;
+      return { ...f, mode, communeId, officeId: mode === 'desk' ? soleDesk(communeId) : 0 };
+    });
 
   useEffect(() => {
     if (!data || !form.wilaya) return;
@@ -125,10 +138,11 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
     if (!PHONE.test(cleanPhone(form.phone))) bad.push('phone');
     if (form.phone2.trim() && !PHONE.test(cleanPhone(form.phone2))) bad.push('phone2');
     if (!form.wilaya || nowhere) bad.push('wilaya');
-    else if (form.mode === 'home') {
+    else {
       if (!form.communeId) bad.push('commune');
-      if (form.address.trim().length < 4) bad.push('address');
-    } else if (!form.officeId) bad.push('office');
+      if (form.mode === 'home' && form.address.trim().length < 4) bad.push('address');
+      if (form.mode === 'desk' && form.communeId && !form.officeId) bad.push('office');
+    }
     return bad;
   }
 
@@ -319,7 +333,7 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
                           value={mode}
                           checked={form.mode === mode}
                           disabled={off}
-                          onChange={() => set('mode', mode)}
+                          onChange={() => pickMode(mode)}
                           className="size-4"
                         />
                         <Icon className="size-5 shrink-0 text-ridge" aria-hidden="true" />
@@ -342,7 +356,7 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
               </fieldset>
             )}
 
-            {!nowhere && form.mode === 'home' && (
+            {!nowhere && (
               <div>
                 <label htmlFor={`${listId}-commune`} className="mb-1 block text-sm font-medium">
                   {t('order.commune')} <span className="text-brick">*</span>
@@ -353,16 +367,22 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
                     id={`${listId}-commune`}
                     value={form.communeId || ''}
                     disabled={!form.wilaya || !data}
-                    onChange={(e) => set('communeId', Number(e.target.value))}
+                    onChange={(e) => pickCommune(Number(e.target.value))}
                     className={cn(inputClass(errors.includes('commune')), 'appearance-none pe-4 ps-10 disabled:cursor-not-allowed disabled:opacity-60')}
                     {...described('commune')}
                   >
                     <option value="">{form.wilaya ? t('order.communePick') : t('order.communeFirst')}</option>
-                    {communes.map((c) => (
-                      <option key={c.id} value={c.id} disabled={!c.served}>
-                        {c.served ? c.name : `${c.name} (${t('order.notServed')})`}
-                      </option>
-                    ))}
+                    {form.mode === 'desk'
+                      ? deskCommunes.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))
+                      : communes.map((c) => (
+                          <option key={c.id} value={c.id} disabled={!c.served}>
+                            {c.served ? c.name : `${c.name} (${t('order.notServed')})`}
+                          </option>
+                        ))}
                   </select>
                 </div>
                 {fieldError('commune')}
@@ -379,14 +399,14 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
                   <select
                     id={`${listId}-office`}
                     value={form.officeId || ''}
-                    disabled={!form.wilaya || !data}
+                    disabled={!form.communeId || !data}
                     onChange={(e) => set('officeId', Number(e.target.value))}
                     className={cn(inputClass(errors.includes('office')), 'appearance-none pe-4 ps-10 disabled:cursor-not-allowed disabled:opacity-60')}
                     {...described('office')}
                   >
-                    <option value="">{form.wilaya ? t('order.officePick') : t('order.communeFirst')}</option>
+                    <option value="">{form.communeId ? t('order.officePick') : t('order.officeCommuneFirst')}</option>
                     {data &&
-                      offices.map((o) => (
+                      desks.map((o) => (
                         <option key={o.id} value={o.id}>
                           {data.officeName(o)}
                         </option>
