@@ -45,6 +45,7 @@ const fr = {
     findText: 'La boutique est à côté du Borj El Mokrani, à Bordj Bou Arreridj. Sur place, on trouve votre taille avec vous.',
     findMap: 'Ouvrir dans Google Maps',
     findInsta: 'Suivre sur Instagram',
+    findFacebook: 'Suivre sur Facebook',
     findWhatsapp: 'Écrire sur WhatsApp',
   },
   delivery: {

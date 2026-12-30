@@ -47,6 +47,7 @@ const ar: Dict = {
     findText: 'المحلّ بجانب برج المقراني، في برج بوعريريج. هناك نجد مقاسك معك.',
     findMap: 'افتح في خرائط Google',
     findInsta: 'تابعنا على إنستغرام',
+    findFacebook: 'تابعنا على فيسبوك',
     findWhatsapp: 'راسلنا على واتساب',
   },
   delivery: {

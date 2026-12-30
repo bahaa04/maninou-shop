@@ -1,4 +1,4 @@
-import { IconBrandInstagram, IconBrandWhatsapp, IconMapPin, IconPhone } from '@tabler/icons-react';
+import { IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconMapPin, IconPhone } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { SHOP } from '../../data/shop';
@@ -32,6 +32,10 @@ export function Footer() {
               <a href={SHOP.instagram} target="_blank" rel="noreferrer" className={buttonClass('ghost')}>
                 <IconBrandInstagram className="size-5" aria-hidden="true" />
                 {t('home.findInsta')}
+              </a>
+              <a href={SHOP.facebook} target="_blank" rel="noreferrer" className={buttonClass('ghost')}>
+                <IconBrandFacebook className="size-5" aria-hidden="true" />
+                {t('home.findFacebook')}
               </a>
               <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer" className={buttonClass('ghost')}>
                 <IconBrandWhatsapp className="size-5" aria-hidden="true" />

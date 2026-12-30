@@ -47,6 +47,7 @@ const en: Dict = {
     findText: 'The shop is next to Borj El Mokrani, in Bordj Bou Arreridj. We will find your size with you.',
     findMap: 'Open in Google Maps',
     findInsta: 'Follow on Instagram',
+    findFacebook: 'Follow on Facebook',
     findWhatsapp: 'Message on WhatsApp',
   },
   delivery: {
