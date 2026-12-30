@@ -3,6 +3,8 @@ import type { Dict } from './fr';
 const ar: Dict = {
   common: {
     offline: 'تعذّر تحميل المتجر. تحقّق من اتصالك بالإنترنت.',
+    maintenanceTitle: 'المتجر غير متاح مؤقتًا',
+    maintenanceText: 'المتجر متوقّف مؤقتًا. يرجى العودة قريبًا.',
     retry: 'إعادة المحاولة',
     close: 'إغلاق',
     cancel: 'إلغاء',

@@ -46,6 +46,16 @@ function App() {
   }, [load]);
 
   const isAdmin = location.pathname.startsWith('/admin');
+  if (!isAdmin && status === 'maintenance') {
+    return (
+      <div className="grid min-h-dvh place-items-center px-gutter text-center">
+        <div className="max-w-md">
+          <h1 className="display text-[2.2rem] leading-tight">{t('common.maintenanceTitle')}</h1>
+          <p className="mt-4 text-lg text-soft">{t('common.maintenanceText')}</p>
+        </div>
+      </div>
+    );
+  }
   if (!isAdmin && status === 'error') {
     return (
       <div className="grid min-h-dvh place-items-center px-gutter text-center">

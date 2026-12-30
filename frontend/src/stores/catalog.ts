@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { api } from '../services/api';
+import { api, ApiError } from '../services/api';
 import type { Catalog, Category, Product, PublicPixels } from '../data/types';
 
 interface CatalogState {
@@ -9,7 +9,7 @@ interface CatalogState {
   products: Product[];
   pixels: PublicPixels;
   turnstile?: string;
-  status: 'idle' | 'loading' | 'ready' | 'error';
+  status: 'idle' | 'loading' | 'ready' | 'error' | 'maintenance';
   load: () => Promise<void>;
 }
 
@@ -29,8 +29,9 @@ export const useCatalog = create<CatalogState>()(
           try {
             const c: Catalog = await api.catalog();
             set({ ...c, turnstile: c.turnstile, status: 'ready' });
-          } catch {
-            set({ status: get().version ? 'ready' : 'error' });
+          } catch (e) {
+            if (e instanceof ApiError && e.code === 'maintenance') set({ status: 'maintenance' });
+            else set({ status: get().version ? 'ready' : 'error' });
           } finally {
             inflight = null;
           }

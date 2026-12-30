@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { ZodError } from 'zod';
@@ -8,6 +8,7 @@ import { publicCatalog, readCatalog } from './lib/catalog.ts';
 import { FirestoreError, firestoreFrom, type Firestore } from './lib/firestore.ts';
 import { originAllowed } from './lib/http.ts';
 import { sitemapXml } from './lib/sitemap.ts';
+import { setSiteDisabled, siteControlAuthorized, siteControlConfigured, siteDisabled } from './lib/site-control.ts';
 import { turnstileOn } from './lib/turnstile.ts';
 import { whatsappReady } from './lib/whatsapp.ts';
 import { publicRoutes } from './routes/public.ts';
@@ -83,6 +84,29 @@ export function createApp() {
       }
     }
     return c.body(sitemapXml(site, products), 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+  });
+
+  const setSite = async (c: Context<AppEnv>, disabled: boolean) => {
+    if (!siteControlConfigured(c.env)) return c.json({ error: 'not-found' }, 404);
+    if (!siteControlAuthorized(c.env, c.req.header('authorization'))) return c.json({ error: 'unauthorized' }, 401);
+    await setSiteDisabled(c.env, disabled);
+    return c.json({ ok: true, disabled });
+  };
+  app.post('/api/site/disable', (c) => setSite(c, true));
+  app.post('/api/site/enable', (c) => setSite(c, false));
+  app.get('/api/site/status', async (c) => {
+    if (!siteControlConfigured(c.env)) return c.json({ error: 'not-found' }, 404);
+    if (!siteControlAuthorized(c.env, c.req.header('authorization'))) return c.json({ error: 'unauthorized' }, 401);
+    return c.json({ disabled: await siteDisabled(c.env) });
+  });
+
+  app.use('/api/*', async (c, next) => {
+    if (siteControlConfigured(c.env)) {
+      const p = c.req.path;
+      const exempt = p.startsWith('/api/admin') || p.startsWith('/api/auth') || p.startsWith('/api/site');
+      if (!exempt && (await siteDisabled(c.env))) return c.json({ error: 'maintenance' }, 503);
+    }
+    await next();
   });
 
   app.use('/api/*', async (c, next) => {

@@ -3,6 +3,8 @@ import type { Dict } from './fr';
 const en: Dict = {
   common: {
     offline: 'The shop could not load. Check your connection.',
+    maintenanceTitle: 'Shop temporarily unavailable',
+    maintenanceText: 'The shop is temporarily offline. Please check back soon.',
     retry: 'Try again',
     close: 'Close',
     cancel: 'Cancel',

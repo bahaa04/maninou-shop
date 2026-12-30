@@ -1,6 +1,8 @@
 const fr = {
   common: {
     offline: 'Impossible de charger la boutique. Vérifiez votre connexion.',
+    maintenanceTitle: 'Boutique momentanément indisponible',
+    maintenanceText: 'La boutique est momentanément hors ligne. Merci de revenir bientôt.',
     retry: 'Réessayer',
     close: 'Fermer',
     cancel: 'Annuler',

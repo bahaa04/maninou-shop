@@ -17,6 +17,7 @@ export interface Env {
   WHATSAPP_TOKEN?: string;
   WHATSAPP_PHONE_ID?: string;
   WHATSAPP_TO?: string;
+  SITE_CONTROL_SECRET?: string;
 }
 
 const REQUIRED = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY', 'AUTH_SECRET', 'ALLOWED_ORIGINS'] as const;
