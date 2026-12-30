@@ -23,8 +23,9 @@ Yalidine, and the customer pays on delivery.
 - **Cart and checkout.** Name, phone number, wilaya (all 69), then home delivery to a commune or pickup at
   a chosen Yalidine office. The exact Yalidine price for that commune or office is added to the total, so
   the customer sees the amount they will pay at the door before confirming.
-- **Three languages.** The shop's pages come in French by default, English, and Arabic laid out right to
-  left, with a handwritten font for headlines. Product names and descriptions are written once, in French.
+- **Three languages.** The shop's pages come in Arabic by default, laid out right to left with a
+  handwritten font for headlines, and in French and English. Product names and descriptions are written
+  once, in French.
 
 ## The admin
 

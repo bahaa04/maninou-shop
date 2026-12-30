@@ -9,7 +9,6 @@ import { track, trackingIds } from '../../lib/pixels';
 import { WILAYAS } from '../../data/wilayas';
 import { api, ApiError, OutOfStockError } from '../../services/api';
 import { useCatalog } from '../../stores/catalog';
-import { Button } from '../ui/Button';
 import { useTurnstile } from './useTurnstile';
 import type { DeliveryMode, Order, Product, ProductColor } from '../../data/types';
 
@@ -454,9 +453,21 @@ export function OrderSlip({ items, title, showSummary = true, onPlaced }: OrderS
               <span className="tabular text-base font-semibold">{formatDA(total, lang)}</span>
             </p>
           )}
-          <Button type="submit" look="brick" size="lg" className="w-full" disabled={sending || !items.length || nowhere}>
-            {sending ? t('order.submitting') : t('order.confirm')}
-          </Button>
+          <button
+            type="submit"
+            disabled={sending || !items.length || nowhere}
+            className="flex min-h-[3.75rem] w-full items-center justify-center gap-3 rounded-full bg-flame px-7 py-2 text-xl leading-tight font-bold text-white shadow-[0_10px_24px_-8px_rgb(228_71_29/0.65)] transition-colors hover:bg-flame-deep active:translate-y-px disabled:pointer-events-none disabled:opacity-45"
+          >
+            {sending ? (
+              t('order.submitting')
+            ) : (
+              <>
+                <span aria-hidden="true">🛍️</span>
+                <span>{t('order.confirm')}</span>
+                <span aria-hidden="true">🚀</span>
+              </>
+            )}
+          </button>
           <p className="text-center text-sm text-soft">{t('order.callNote')}</p>
         </form>
 

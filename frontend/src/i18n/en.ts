@@ -163,7 +163,7 @@ const en: Dict = {
     summary: 'Summary',
     subtotal: 'Items total',
     delivery: 'Yalidine delivery',
-    confirm: 'Confirm the order',
+    confirm: 'Order now',
     submitting: 'Sending the order',
     outOfStock: 'An item has just been sold. Check the sizes and try again.',
     failed: 'The order was not saved. Try again.',

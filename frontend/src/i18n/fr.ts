@@ -161,7 +161,7 @@ const fr = {
     summary: 'Récapitulatif',
     subtotal: 'Total des articles',
     delivery: 'Livraison Yalidine',
-    confirm: 'Confirmer la commande',
+    confirm: 'Commander maintenant',
     submitting: 'Envoi de la commande',
     outOfStock: "Un article vient d'être vendu. Vérifiez les tailles et réessayez.",
     failed: "La commande n'a pas été enregistrée. Réessayez.",

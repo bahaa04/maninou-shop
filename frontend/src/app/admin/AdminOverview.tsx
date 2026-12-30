@@ -158,8 +158,8 @@ export function AdminOverview() {
             {low.length === 0 ? (
               <p className="py-8 text-center text-sm text-mute">{t('admin.noLowStock')}</p>
             ) : (
-              <ul className="space-y-2">
-                {low.slice(0, 15).map((r) => (
+              <ul className="max-h-[28rem] space-y-2 overflow-y-auto overscroll-contain pe-1">
+                {low.map((r) => (
                   <li key={`${r.product.id}|${r.color.id}|${r.size}`} className="flex items-center justify-between gap-2 rounded-md border border-line p-2">
                     <div>
                       <p className="text-sm font-medium">{pick(r.product.name, lang)}</p>
