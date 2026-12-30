@@ -382,7 +382,7 @@ const fr = {
     passwordChanged: 'Mot de passe changé avec succès !',
     updatePassword: 'Mettre à jour le mot de passe',
     important: 'Important',
-    passwordWarning: "Changer le mot de passe déconnecte tous les appareils. En cas d'oubli, le développeur le réinitialise (il n'y a pas d'e-mail de récupération).",
+    passwordWarning: "Changer le mot de passe déconnecte tous vos appareils. En cas d'oubli, le développeur le réinitialise (il n'y a pas d'e-mail de récupération).",
     addProduct: 'Nouveau produit',
     addCategory: 'Nouvelle catégorie',
     editProduct: 'Modifier le produit',

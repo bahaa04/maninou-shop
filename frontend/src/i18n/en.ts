@@ -384,7 +384,7 @@ const en: Dict = {
     passwordChanged: 'Password changed successfully!',
     updatePassword: 'Update password',
     important: 'Important',
-    passwordWarning: 'Changing the password signs out every device. If it is forgotten, the developer resets it (there is no recovery email).',
+    passwordWarning: 'Changing the password signs out all your devices. If it is forgotten, the developer resets it (there is no recovery email).',
     addProduct: 'New product',
     addCategory: 'New category',
     editProduct: 'Edit product',

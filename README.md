@@ -45,7 +45,8 @@ Behind a single password, the shop owner has:
   items and the amount to collect.
 - **Ad pixels:** Meta, TikTok, Snapchat and Google tag, switched on from the admin, with server-side
   purchase events for Meta and TikTok.
-- **Password:** changing it signs out every other session.
+- **Passwords:** the shop owner and the developer each have their own; changing one signs out only that
+  person's other sessions.
 
 ## How it's built
 

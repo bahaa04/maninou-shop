@@ -10,6 +10,7 @@
     "secrets": "node scripts/push-secrets.ts",
     "typecheck": "tsc --noEmit",
     "set-password": "node --env-file=.env scripts/set-password.ts",
+    "developer-password": "node --env-file=.env scripts/set-password.ts --developer",
     "whatsapp-setup": "node --env-file=.env scripts/whatsapp-setup.ts",
     "yalidine-data": "node --env-file=.env scripts/yalidine-data.ts"
   },

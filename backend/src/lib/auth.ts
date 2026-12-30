@@ -5,7 +5,9 @@ export interface AdminSecrets {
   tokenVersion: number;
 }
 
-export const ADMIN_DOC = 'settings/admin';
+export type AdminAccount = 'owner' | 'developer';
+
+export const ADMIN_DOCS: Record<AdminAccount, string> = { owner: 'settings/admin', developer: 'settings/admin-developer' };
 
 const ITERATIONS = 40_000;
 const enc = new TextEncoder();
@@ -45,33 +47,53 @@ async function hmac(secret: string, data: string) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
 }
 
-export async function signToken(secret: string, tokenVersion: number): Promise<string> {
-  const payload = toB64(enc.encode(JSON.stringify({ v: tokenVersion, iat: Date.now() })));
+export async function signToken(secret: string, tokenVersion: number, account: AdminAccount = 'owner'): Promise<string> {
+  const body = account === 'owner' ? { v: tokenVersion, iat: Date.now() } : { v: tokenVersion, a: account, iat: Date.now() };
+  const payload = toB64(enc.encode(JSON.stringify(body)));
   return `${payload}.${toB64(await hmac(secret, payload))}`;
 }
 
-export async function readToken(secret: string, token: string): Promise<number | null> {
+export async function readToken(secret: string, token: string): Promise<{ account: AdminAccount; version: number } | null> {
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
   try {
     if (!sameBytes(await hmac(secret, payload), fromB64(sig))) return null;
-    const { v } = JSON.parse(new TextDecoder().decode(fromB64(payload))) as { v: number };
-    return typeof v === 'number' ? v : null;
+    const { v, a } = JSON.parse(new TextDecoder().decode(fromB64(payload))) as { v?: unknown; a?: unknown };
+    if (typeof v !== 'number') return null;
+    if (a === undefined) return { account: 'owner', version: v };
+    return a === 'developer' ? { account: 'developer', version: v } : null;
   } catch {
     return null;
   }
 }
 
-let cachedVersion: { v: number; until: number } | undefined;
+const cachedVersions = new Map<AdminAccount, { v: number; until: number }>();
 
-export async function currentTokenVersion(db: Firestore): Promise<number | null> {
-  if (cachedVersion && cachedVersion.until > Date.now()) return cachedVersion.v;
-  const doc = await db.get<AdminSecrets>(ADMIN_DOC);
-  if (!doc) return null;
-  cachedVersion = { v: doc.tokenVersion, until: Date.now() + 60_000 };
+export async function currentTokenVersion(db: Firestore, account: AdminAccount): Promise<number | null> {
+  const cached = cachedVersions.get(account);
+  if (cached && cached.until > Date.now()) return cached.v;
+  const doc = await db.get<AdminSecrets>(ADMIN_DOCS[account]);
+  if (!doc) {
+    cachedVersions.delete(account);
+    return null;
+  }
+  cachedVersions.set(account, { v: doc.tokenVersion, until: Date.now() + 60_000 });
   return doc.tokenVersion;
 }
 
-export const forgetTokenVersion = () => {
-  cachedVersion = undefined;
+export const forgetTokenVersion = (account: AdminAccount) => {
+  cachedVersions.delete(account);
 };
+
+export async function sessionAccount(secret: string, db: Firestore, token: string): Promise<AdminAccount | null> {
+  const session = token ? await readToken(secret, token) : null;
+  if (!session) return null;
+  return session.version === (await currentTokenVersion(db, session.account)) ? session.account : null;
+}
+
+export async function signIn(db: Firestore, password: string, owner: AdminSecrets): Promise<{ account: AdminAccount; tokenVersion: number } | null> {
+  if (await verifyPassword(password, owner.passwordHash)) return { account: 'owner', tokenVersion: owner.tokenVersion };
+  const developer = await db.get<AdminSecrets>(ADMIN_DOCS.developer);
+  if (developer && (await verifyPassword(password, developer.passwordHash))) return { account: 'developer', tokenVersion: developer.tokenVersion };
+  return null;
+}

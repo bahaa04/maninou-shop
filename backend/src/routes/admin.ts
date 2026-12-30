@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../app.ts';
-import { ADMIN_DOC, currentTokenVersion, forgetTokenVersion, hashPassword, readToken, signToken, verifyPassword, type AdminSecrets } from '../lib/auth.ts';
+import { ADMIN_DOCS, forgetTokenVersion, hashPassword, sessionAccount, signToken, verifyPassword, type AdminSecrets } from '../lib/auth.ts';
 import { emptyPixels, patchCatalog, PIXELS_DOC, readCatalog } from '../lib/catalog.ts';
 import type { Write } from '../lib/firestore.ts';
 import { uniqueSlug } from '../lib/http.ts';
@@ -15,8 +15,9 @@ export const adminRoutes = new Hono<AppEnv>();
 
 adminRoutes.use('*', async (c, next) => {
   const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
-  const v = token ? await readToken(c.env.AUTH_SECRET, token) : null;
-  if (v === null || v !== (await currentTokenVersion(c.var.db))) return c.json({ error: 'unauthorized' }, 401);
+  const account = await sessionAccount(c.env.AUTH_SECRET, c.var.db, token);
+  if (!account) return c.json({ error: 'unauthorized' }, 401);
+  c.set('account', account);
   await next();
 });
 
@@ -280,10 +281,12 @@ adminRoutes.post('/password', async (c) => {
     return c.json({ error: 'invalid', fields: ['next'] }, 400);
   }
   const db = c.var.db;
-  const admin = await db.get<AdminSecrets>(ADMIN_DOC);
+  const account = c.var.account;
+  const path = ADMIN_DOCS[account];
+  const admin = await db.get<AdminSecrets>(path);
   if (!admin || !(await verifyPassword(current, admin.passwordHash))) return c.json({ error: 'wrong-password' }, 401);
   const tokenVersion = admin.tokenVersion + 1;
-  await db.commit([{ set: ADMIN_DOC, data: { passwordHash: await hashPassword(next), tokenVersion } }]);
-  forgetTokenVersion();
-  return c.json({ token: await signToken(c.env.AUTH_SECRET, tokenVersion) });
+  await db.commit([{ set: path, data: { passwordHash: await hashPassword(next), tokenVersion } }]);
+  forgetTokenVersion(account);
+  return c.json({ token: await signToken(c.env.AUTH_SECRET, tokenVersion, account) });
 });

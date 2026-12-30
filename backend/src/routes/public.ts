@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../app.ts';
 import { hasValue } from '../env.ts';
-import { ADMIN_DOC, readToken, currentTokenVersion, signToken, verifyPassword, type AdminSecrets } from '../lib/auth.ts';
+import { ADMIN_DOCS, sessionAccount, signIn, signToken, type AdminSecrets } from '../lib/auth.ts';
 import { PIXELS_DOC, patchCatalog, publicCatalog, readCatalog } from '../lib/catalog.ts';
 import { sendPurchase } from '../lib/events.ts';
 import { turnstileOn, turnstileSiteKey, verifyTurnstile } from '../lib/turnstile.ts';
@@ -71,17 +71,15 @@ publicRoutes.post('/auth/login', async (c) => {
   if (tooMany('login', clientIp(c.req.raw), 8, 15 * 60_000)) return c.json({ error: 'too-many' }, 429);
   const { password } = (await c.req.json()) as { password?: unknown };
   if (typeof password !== 'string' || !password || password.length > 200) return c.json({ error: 'wrong-password' }, 401);
-  const admin = await c.var.db.get<AdminSecrets>(ADMIN_DOC);
-  if (!admin) return c.json({ error: 'no-password' }, 503);
-  if (!(await verifyPassword(password, admin.passwordHash))) {
-    return c.json({ error: 'wrong-password' }, 401);
-  }
-  return c.json({ token: await signToken(c.env.AUTH_SECRET, admin.tokenVersion) });
+  const owner = await c.var.db.get<AdminSecrets>(ADMIN_DOCS.owner);
+  if (!owner) return c.json({ error: 'no-password' }, 503);
+  const session = await signIn(c.var.db, password, owner);
+  if (!session) return c.json({ error: 'wrong-password' }, 401);
+  return c.json({ token: await signToken(c.env.AUTH_SECRET, session.tokenVersion, session.account) });
 });
 
 publicRoutes.get('/auth/check', async (c) => {
   const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
-  const v = token ? await readToken(c.env.AUTH_SECRET, token) : null;
-  const ok = v !== null && v === (await currentTokenVersion(c.var.db));
+  const ok = (await sessionAccount(c.env.AUTH_SECRET, c.var.db, token)) !== null;
   return c.json({ ok }, ok ? 200 : 401);
 });

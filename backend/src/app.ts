@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { ZodError } from 'zod';
 import { missingSettings, hasValue, type Env } from './env.ts';
+import type { AdminAccount } from './lib/auth.ts';
 import { publicCatalog, readCatalog } from './lib/catalog.ts';
 import { FirestoreError, firestoreFrom, type Firestore } from './lib/firestore.ts';
 import { originAllowed } from './lib/http.ts';
@@ -13,7 +14,7 @@ import { publicRoutes } from './routes/public.ts';
 import { adminRoutes } from './routes/admin.ts';
 import type { Product } from './types.ts';
 
-export type AppEnv = { Bindings: Env; Variables: { db: Firestore } };
+export type AppEnv = { Bindings: Env; Variables: { db: Firestore; account: AdminAccount } };
 
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/i;
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
